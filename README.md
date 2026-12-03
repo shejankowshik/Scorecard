@@ -1,0 +1,11 @@
+# KowshikScorecard V3
+Cloudflare Workers + SQLite-backed Durable Objects. No Firebase or customer accounts. Public overlays poll every second; updates are saved persistently. Controller links contain a secret; never share them publicly. One active scoring device per match; transfer control by opening the private link and stop scoring on the original device. Match list and standings are device-local. No conflict resolution for simultaneous operators. Failed updates show status; use Retry cloud sync once connected. Public overlays expose match scores and rosters, not history or controller keys. Avoid entering sensitive personal data. Public match creation is not rate limited; monitor usage and abuse before commercial launch.
+
+## GitHub deployment
+1. Extract ZIP. Upload ALL extracted files and folders to the root of a GitHub repository (not the ZIP itself).
+2. Cloudflare dashboard > Workers & Pages > Create application > import/connect Git repository. Choose a Worker, NOT Pages. Authorize GitHub and select the repo.
+3. Production branch main, root directory repository root, build command blank, deploy command `npx wrangler deploy`. Cloudflare installs npm dependencies. Disable non-production preview builds if prompted (Durable Object migrations require full deployment).
+4. Deploy. Wrangler creates the Durable Object binding and SQLite migration automatically. Enable workers.dev if needed. Open the URL Cloudflare provides.
+5. Visit `/api/health` on that URL; expect {"ok":true}. Create a new match and wait for Synced to cloud. Copy public overlay link into OBS Browser Source (1920x1080). Open the link on another phone/computer and score on the first device. Verify score updates within a few seconds, refresh and verify persistence. Test private controller transfer separately. If cloud status reports failure, retry after checking connection. Do not use old V2 links.
+
+Local alternative: `npm install`, `npx wrangler login`, `npm run deploy`. Tests: `npm test` (mock storage API, not live Cloudflare). Live deployment and OBS must be verified after publishing. Free plan limits apply; polling consumes requests. Use only while broadcasting. No exact ScoreCast clone; V2 sports logic/design retained.
